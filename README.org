@@ -1,0 +1,48 @@
+#+TITLE: cl-codec-kit
+[[https://github.com/nerima-lisp/cl-codec-kit/actions/workflows/ci.yml][https://github.com/nerima-lisp/cl-codec-kit/actions/workflows/ci.yml/badge.svg]] [[file:LICENSE][https://img.shields.io/badge/license-MIT-blue.svg]] [[https://nerima-lisp.github.io/cl-codec-kit/][https://img.shields.io/badge/docs-nerima--lisp.github.io-teal]]
+
+A from-scratch, dependency-free Common Lisp codec library for converting between strings and octet vectors, with a public API compatible in spirit with the [[https://github.com/cl-babel/babel][babel]] library. See the [[https://nerima-lisp.github.io/cl-codec-kit/][documentation site]] for why this exists alongside SBCL's own =sb-ext:octets-to-string=.
+
+* Quick Start
+#+begin_src lisp
+(cl-codec-kit:string-to-octets "café" :encoding :utf-8)
+;; => #(99 97 102 195 169)
+
+(cl-codec-kit:octets-to-string #(99 97 102 195 169) :encoding :utf-8)
+;; => "café"
+#+end_src
+
+When the Unicode encoding is not known in advance, use =:auto= to detect it from the selected octet range. BOMs are consumed before decoding, and BOM-less UTF-32/UTF-16 null patterns are recognized; ordinary BOM-less data defaults to UTF-8:
+
+#+begin_src lisp
+(cl-codec-kit:octets-to-string #(239 187 191 99 97 102 195 169)
+                               :encoding :auto)
+;; => "café"
+#+end_src
+
+For callers that need the detection result separately, =detect-unicode-encoding= returns two values: the encoding designator and the number of leading BOM octets to consume. It accepts =:start= and =:end= in the same way as the conversion functions.
+
+* Install
+Via a sibling checkout on =CL_SOURCE_REGISTRY= or ASDF's =*central-registry*=:
+
+#+begin_src lisp
+(asdf:load-system "cl-codec-kit")
+#+end_src
+
+* Documentation
+Full documentation, including the API reference and the roadmap of which of babel's ~46 encodings are implemented, lives at [[https://nerima-lisp.github.io/cl-codec-kit/]].
+
+* Development
+#+begin_src sh
+nix develop
+nix flake check
+#+end_src
+
+* Contributing
+See [[https://github.com/nerima-lisp/.github/blob/main/CONTRIBUTING.md][CONTRIBUTING.md]].
+
+* Support
+See [[https://github.com/nerima-lisp/.github/blob/main/SUPPORT.md][SUPPORT.md]].
+
+* License
+MIT. See [[file:LICENSE]].

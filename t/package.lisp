@@ -65,7 +65,7 @@ verbatim, differing only in these three arguments."
 fails. COVERAGE, off by default so a plain local/CI run stays fast and
 artifact-free, enables cl-weave's built-in SB-COVER integration and writes an
 HTML report to coverage-report/ plus a summary to cl-codec-kit.coverage in
-the current directory -- see docs/src/getting-started.md for how to read it.
+the current directory -- see docs/src/getting-started.org for how to read it.
 
 REPORTER defaults to :SPEC (human-readable, what run-tests.lisp and
 nix flake check both use). cl-weave also ships :JUNIT (machine-readable XML

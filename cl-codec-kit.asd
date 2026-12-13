@@ -15,7 +15,7 @@ hand back the incomplete trailing sequence -- generalizes a primitive
 cl-tty-kit and cl-process-kit had each independently hand-rolled for UTF-8
 alone. The remaining ISO-8859-2..16, Windows code pages, EBCDIC, GBK,
 ISO-2022-JP, and other legacy 8-bit/CJK encodings babel supports are not yet
-implemented; see docs/src/project/roadmap.md."
+implemented; see docs/src/project/roadmap.org."
   :author "takeokunn <bararararatty@gmail.com>"
   :maintainer "takeokunn <bararararatty@gmail.com>"
   :license "MIT"

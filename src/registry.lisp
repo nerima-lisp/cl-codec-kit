@@ -30,7 +30,7 @@ fixed-order, non-Unicode encoding).
 DEFAULT-REPLACEMENT defaults to #x1A (SUB) rather than U+FFFD deliberately:
 that is the fallback babel's single-octet codecs take, and the encodings
 still unimplemented here (the ISO-8859-2..16, Windows code page, EBCDIC, and
-KOI8 families -- see docs/src/project/roadmap.md) are all of that kind. Only
+KOI8 families -- see docs/src/project/roadmap.org) are all of that kind. Only
 a Unicode-family encoding, which can represent U+FFFD, overrides it.
 
 Re-registering an existing NAME replaces it -- loading this file's

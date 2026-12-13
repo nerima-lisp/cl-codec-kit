@@ -1,0 +1,12 @@
+#+TITLE: cl-codec-kit
+#+DESCRIPTION: A from-scratch, dependency-free Common Lisp codec library with babel-compatible string/octet encoding support
+#+SITE_URL: https://nerima-lisp.github.io/cl-codec-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-codec-kit
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting Started]]
+- Reference
+  - [[file:src/reference/api.org][API]]
+  - [[file:src/reference/conditions.org][Conditions]]
+- Project
+  - [[file:src/project/roadmap.org][Roadmap]]

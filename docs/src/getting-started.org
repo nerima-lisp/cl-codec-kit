@@ -1,0 +1,85 @@
+#+TITLE: Getting started
+* Install
+Via a sibling checkout on =CL_SOURCE_REGISTRY= or ASDF's =*central-registry*=:
+
+#+begin_src lisp
+(asdf:load-system "cl-codec-kit")
+#+end_src
+
+* Running the tests
+#+begin_src sh
+sbcl --script run-tests.lisp
+#+end_src
+
+expects a sibling =../cl-weave/= checkout (the test system's only dependency; see =cl-codec-kit.asd=). To also measure coverage with SBCL's =sb-cover= -- cl-weave's own built-in integration, not a hand-rolled setup -- pass =:coverage t= to =cl-codec-kit/test:run-tests=. SB-COVER only instruments code compiled /after/ =sb-cover:store-coverage-data= is proclaimed, so this needs a fresh SBCL process with that proclaim in place before =cl-codec-kit= is compiled -- =run-tests.lisp= does not do this, and neither does simply calling =(asdf:load-system "cl-codec-kit/test")= in a process where the system was already loaded:
+
+#+begin_src lisp
+(require :asdf)
+(require :sb-cover)
+(declaim (optimize sb-cover:store-coverage-data))
+(asdf:load-system "cl-codec-kit/test" :force :all)
+(cl-codec-kit/test:run-tests :coverage t)
+;; writes coverage-report/cover-index.html and cl-codec-kit.coverage
+#+end_src
+
+=:coverage= defaults to =nil= so a plain =sbcl --script run-tests.lisp= (and therefore =asdf:test-system= / =nix flake check=) stays fast and produces no extra artifacts.
+
+* Basic usage
+#+begin_src lisp
+(cl-codec-kit:string-to-octets "café" :encoding :utf-8)
+;; => #(99 97 102 195 169)
+
+(cl-codec-kit:octets-to-string #(99 97 102 195 169) :encoding :utf-8)
+;; => "café"
+#+end_src
+
+=:encoding= defaults to =cl-codec-kit:*default-encoding*=, which is =:utf-8=.
+
+* Development checks
+From the repository root, enter the development shell and run the complete flake check:
+
+#+begin_src sh
+nix develop
+nix flake check --all-systems --no-write-lock-file --print-build-logs --keep-going
+#+end_src
+
+The check evaluates the declared packages, development shells, formatters, tests, and documentation for every system listed by the flake. The test suite can also be run directly with =sbcl --script run-tests.lisp= when only the Common Lisp tests are needed.
+
+* Lenient decoding
+By default, an invalid or truncated byte sequence signals a condition. Pass =:errorp nil= to replace each bad sequence with a replacement character and keep decoding:
+
+#+begin_src lisp
+(cl-codec-kit:octets-to-string #(65 128 66) :errorp nil)
+;; => "A<U+FFFD>B"  ; :utf-8, so the replacement is U+FFFD
+#+end_src
+
+The replacement is *per encoding*, not one library-wide constant. Omitting =:replacement= gives you U+FFFD (REPLACEMENT CHARACTER) under any Unicode-family encoding, and U+001A (SUB) under =:ascii= and =:iso-8859-1=, which cannot represent U+FFFD at all:
+
+#+begin_src lisp
+(cl-codec-kit:octets-to-string #(65 255 66) :encoding :ascii :errorp nil)
+;; => "A<SUB>B"  ; (code-char #x1a)
+#+end_src
+
+This is the split babel makes, and it is the value babel's codecs actually substitute -- not the value of babel's =enc-default-replacement= slot, which nothing in babel reads. Pass =:replacement= explicitly whenever the choice matters to you rather than relying on either library's default:
+
+#+begin_src lisp
+(cl-codec-kit:octets-to-string #(65 128 66) :errorp nil
+                               :replacement #\REPLACEMENT_CHARACTER)
+#+end_src
+
+#+begin_warning Changed in 0.4.0
+Before 0.4.0 the default was U+001A for /every/ encoding, including UTF-8. Code that decoded UTF-8 leniently without passing =:replacement= silently changes behavior on upgrade -- and, if it renders the result, changes from an invisible C0 control character to a visible glyph. Pass =:replacement (code-char #x1a)= to keep the old value.
+
+#+end_warning
+* Streaming decode
+=decode-prefix= decodes as much of a buffer as forms complete characters and returns the undecoded trailing octets separately -- the primitive to reach for when octets arrive in chunks (a socket, a PTY) and a multibyte character might be split across a read boundary:
+
+#+begin_src lisp
+(cl-codec-kit:decode-prefix #(228 189 240) :encoding :utf-8)
+;; => "你", #()   ; if #(228 189 240) is exactly one complete character
+
+(cl-codec-kit:decode-prefix #(65 228 189) :encoding :utf-8)
+;; => "A", #(228 189)   ; the trailing 2 octets are an incomplete character
+#+end_src
+
+See the [[file:reference/api.org][API reference]] for the full function list and the [[file:project/roadmap.org][roadmap]] for which encodings are implemented.

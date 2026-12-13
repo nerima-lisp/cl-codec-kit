@@ -1,0 +1,10 @@
+#+TITLE: cl-codec-kit
+A from-scratch, dependency-free Common Lisp codec library for converting between strings and octet vectors, with a public API compatible in spirit with the [[https://github.com/cl-babel/babel][babel]] library it exists to eventually let [[https://github.com/nerima-lisp/cl-tmux][cl-tmux]] stop depending on.
+
+* Why not just wrap =sb-ext:octets-to-string=?
+SBCL's own =sb-ext:octets-to-string= / =string-to-octets= already cover UTF-8 encode/decode competently. cl-codec-kit exists for two reasons that are independent of that fact:
+
+1. *A generalized streaming primitive neither babel nor SBCL provide.* [[https://github.com/nerima-lisp/cl-tty-kit][=cl-tty-kit=]] and [[https://github.com/nerima-lisp/cl-process-kit][=cl-process-kit=]] had each independently hand-rolled "decode as much of a byte buffer as forms complete characters, and hand back the incomplete trailing sequence" for UTF-8 alone. [[file:reference/api.org][=decode-prefix=]] generalizes that across every encoding this library implements.
+2. *A from-scratch implementation, deliberately.* This library does not delegate to =sb-ext='s external-format machinery in its shipped system.
+
+See the [[file:project/roadmap.org][roadmap]] for what is and is not implemented yet.
